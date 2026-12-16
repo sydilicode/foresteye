@@ -1,0 +1,181 @@
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  color: #17231d;
+  background: #eef4ef;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  --forest-950: #0c2d20;
+  --forest-900: #103c2a;
+  --forest-800: #174b36;
+  --forest-700: #226247;
+  --forest-100: #dce9e1;
+  --ink: #17231d;
+  --muted: #6b756f;
+  --line: rgba(23, 75, 54, .12);
+  --paper: rgba(255, 255, 255, .64);
+  --paper-solid: #ffffff;
+  --glass-border: rgba(255, 255, 255, .55);
+  --glass-shadow: 0 10px 44px rgba(12, 45, 32, .09);
+  --glass-blur: blur(22px) saturate(1.6);
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --error: #c43232;
+  --high-risk: #d96c18;
+  --warning: #c49314;
+  --info: #3574a8;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100dvh;
+  background: #eef4ef;
+}
+/* 毛玻璃底：固化的渐变 + 光斑，供所有半透明面板透出 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(52rem 34rem at 8% -6%, rgba(112, 190, 140, .35), transparent 60%),
+    radial-gradient(46rem 30rem at 96% 12%, rgba(64, 145, 108, .28), transparent 62%),
+    radial-gradient(40rem 30rem at 55% 110%, rgba(154, 208, 173, .38), transparent 60%),
+    linear-gradient(160deg, #f2f7f2 0%, #e4efe6 46%, #d9e9dd 100%);
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(23, 75, 54, .05) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+button, input, textarea, select { font: inherit; }
+a { color: inherit; text-decoration: none; }
+::selection { background: rgba(34, 98, 71, .22); }
+
+.page { max-width: 1480px; margin: 0 auto; padding: 28px 34px 48px; }
+.page-heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+.eyebrow { margin: 0 0 8px; color: var(--forest-700); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin-bottom: 6px; font-size: clamp(26px, 3vw, 38px); letter-spacing: -.04em; line-height: 1.1; }
+.subtle { color: var(--muted); font-size: 14px; }
+
+/* 毛玻璃面板（iOS 大圆角） */
+.surface {
+  background: var(--paper);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.section-pad { padding: 22px; }
+.section-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.section-title h2 { margin: 0; font-size: 17px; }
+.empty-state { padding: 52px 24px; text-align: center; color: var(--muted); }
+
+/* Element Plus 组件玻璃化 + iOS 质感 */
+.el-card {
+  --el-card-bg-color: var(--paper);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+}
+.el-dialog {
+  --el-dialog-bg-color: rgba(255, 255, 255, .85);
+  border: 1px solid var(--glass-border);
+  border-radius: 26px !important;
+  box-shadow: 0 32px 80px rgba(12, 45, 32, .24) !important;
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+}
+.el-dropdown-menu, .el-select-dropdown, .el-picker-panel, .el-message-box {
+  background-color: rgba(255, 255, 255, .88) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 18px !important;
+  backdrop-filter: blur(26px) saturate(1.6);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6);
+}
+.el-dropdown-menu__item:not(.is-disabled):hover, .el-select-dropdown__item.is-hovering {
+  background-color: rgba(34, 98, 71, .10) !important;
+}
+.el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: rgba(23, 75, 54, .06);
+  --el-table-row-hover-bg-color: rgba(34, 98, 71, .07);
+  --el-table-border-color: rgba(23, 75, 54, .10);
+}
+.el-table th.el-table__cell { backdrop-filter: blur(6px); }
+/* 固定列必须带底色，否则透明行会透出下层滚动列内容 */
+.el-table .el-table__cell.el-table-fixed-column--left,
+.el-table .el-table__cell.el-table-fixed-column--right {
+  background-color: rgba(255, 255, 255, .93) !important;
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+.el-table .el-table__row:hover .el-table__cell.el-table-fixed-column--left,
+.el-table .el-table__row:hover .el-table__cell.el-table-fixed-column--right { background-color: rgba(255, 255, 255, .97) !important; }
+.el-input__wrapper, .el-textarea__inner, .el-select__wrapper {
+  background-color: rgba(255, 255, 255, .72);
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(23, 75, 54, .16) inset !important;
+  transition: box-shadow .25s var(--ease-ios), background-color .25s var(--ease-ios);
+}
+.el-pagination { --el-pagination-bg-color: transparent; --el-pagination-button-disabled-bg-color: transparent; }
+.el-tag { backdrop-filter: blur(6px); border-radius: 999px; }
+.el-message { background-color: rgba(255, 255, 255, .9) !important; border: 1px solid var(--glass-border) !important; border-radius: 999px !important; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 12px 40px rgba(12, 45, 32, .18) !important; }
+
+/* iOS 风格分段控件（底图切换等 radio-button 组） */
+.el-radio-group { background: rgba(23, 75, 54, .08); border-radius: 12px; padding: 3px; gap: 2px; }
+.el-radio-button--small .el-radio-button__inner,
+.el-radio-button .el-radio-button__inner {
+  border: 0 !important;
+  background: transparent;
+  border-radius: 9px !important;
+  padding: 6px 14px;
+  font-weight: 600;
+  color: var(--forest-800);
+  box-shadow: none !important;
+  transition: background .25s var(--ease-ios), color .25s var(--ease-ios), box-shadow .25s var(--ease-ios);
+}
+.el-radio-button .el-radio-button__inner:hover { color: var(--forest-900); }
+.el-radio-button.is-active .el-radio-button__inner {
+  background: #ffffff !important;
+  color: var(--forest-900) !important;
+  box-shadow: 0 2px 8px rgba(12, 45, 32, .16) !important;
+}
+
+/* 胶囊按钮 + 顺滑按压缩放（iOS 手感） */
+.el-button { border-radius: 999px; transition: transform .22s var(--ease-ios), box-shadow .22s var(--ease-ios), background-color .22s, border-color .22s, color .22s; }
+.el-button--large { border-radius: 999px; }
+.el-button--primary { --el-button-bg-color: var(--forest-800); --el-button-border-color: var(--forest-800); --el-button-hover-bg-color: var(--forest-700); --el-button-hover-border-color: var(--forest-700); box-shadow: 0 6px 20px rgba(23, 75, 54, .24); }
+.el-button--primary:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(23, 75, 54, .3); }
+.el-button:active { transform: scale(.96); }
+.el-input__wrapper:focus-within, .el-select__wrapper.is-focused { outline: none; box-shadow: 0 0 0 2px rgba(34, 98, 71, .35) inset !important; }
+
+/* 路由切换过渡（由 AppShell 的 <transition name="page"> 触发） */
+.page-enter-active { transition: opacity .32s var(--ease-ios), transform .32s var(--ease-ios); }
+.page-leave-active { transition: opacity .18s ease; }
+.page-enter-from { opacity: 0; transform: translateY(10px) scale(.995); }
+.page-leave-to { opacity: 0; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(23, 75, 54, .22); border: 3px solid transparent; border-radius: 8px; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(23, 75, 54, .36); }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (max-width: 900px) {
+  .page { padding: 18px 14px 36px; }
+  .page-heading { align-items: flex-start; flex-direction: column; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page > * { animation: reveal .4s var(--ease-ios) both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+}

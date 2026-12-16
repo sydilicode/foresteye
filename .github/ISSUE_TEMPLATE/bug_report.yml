@@ -1,0 +1,49 @@
+name: Bug report / 问题反馈
+description: 报告一个可复现的缺陷（请先搜索是否已有相同 issue）
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么？期望的结果是什么？
+      placeholder: 在「单木连续录入」页面输入胸径 999 后保存，行内没有给出任何提示……
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 使用 admin 账号登录
+        2. 进入……
+        3. 输入……
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / 提交
+      placeholder: v1.0.0 或 commit 短哈希
+  - type: dropdown
+    id: deploy
+    attributes:
+      label: 运行方式
+      options:
+        - Docker Compose
+        - 本地开发（Windows 启动脚本）
+        - 本地开发（手动命令）
+        - 其他
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志或截图
+      description: 后端日志、浏览器控制台报错、请求 ID 等。请勿粘贴任何真实调查数据或密钥。
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我确认问题中不包含真实单位、人员、样地数据或任何密钥
+          required: true

@@ -1,0 +1,16 @@
+# 依赖与构建产物（镜像内重新安装/构建）
+node_modules/
+dist/
+coverage/
+.vite/
+.pnpm-store/
+
+# 本地环境变量与日志
+.env
+.env.*
+!.env.example
+*.log
+
+# 构建文件自身
+Dockerfile
+.dockerignore

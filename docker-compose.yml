@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: forestry
+      POSTGRES_USER: forestry
+      POSTGRES_PASSWORD: forestry
+    volumes:
+      - forestry_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forestry -d forestry"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      FORESTRY_DATABASE_URL: postgresql+psycopg://forestry:forestry@postgres:5432/forestry
+      FORESTRY_SECRET_KEY: docker-development-secret-change-before-production-2026
+      FORESTRY_CORS_ORIGINS: http://localhost:5173
+      FORESTRY_UPLOAD_DIR: /app/data/uploads
+      FORESTRY_SEED_DEMO: ${FORESTRY_SEED_DEMO:-true}
+      FORESTRY_RECOGNITION_MAX_UPLOAD_MB: 20
+      FORESTRY_OCR_SERVICE_URL: ${FORESTRY_OCR_SERVICE_URL:-}
+      FORESTRY_OCR_SERVICE_API_KEY: ${FORESTRY_OCR_SERVICE_API_KEY:-}
+    volumes:
+      - forestry_uploads:/app/data/uploads
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000/api
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  forestry_postgres:
+  forestry_uploads:

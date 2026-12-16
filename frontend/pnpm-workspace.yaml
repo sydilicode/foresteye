@@ -1,0 +1,7 @@
+onlyBuiltDependencies:
+  - esbuild
+confirmModulesPurge: false
+nodeLinker: hoisted
+allowBuilds:
+  es5-ext: false
+  esbuild: true
