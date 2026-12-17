@@ -6,6 +6,18 @@ A runnable web application for forest farms, survey teams, research institutes a
 
 > All demo data (organizations, projects, people, coordinates) in this repository is fictional and does not represent any real institution, plot or survey result.
 
+## Screenshots
+
+Captured from the running app with an extra set of fictional showcase data loaded into the local demo database (the repository's `seed.py` is unchanged).
+
+| Login | Quality overview |
+| --- | --- |
+| ![Login](docs/screenshots/01-login.png) | ![Dashboard](docs/screenshots/02-dashboard.png) |
+| Continuous single-tree entry & live validation | Issue workbench |
+| ![Entry](docs/screenshots/03-entry.png) | ![Issues](docs/screenshots/05-issues.png) |
+
+More screenshots (data ledger, plot map, formula center, basic calculations, drone logs, imports, rules, projects) are available in [`docs/screenshots/`](docs/screenshots/).
+
 ## Features
 
 - JWT login with httpOnly refresh cookie, role-based access and project-level data isolation.

@@ -14,6 +14,7 @@
 - 登录限流窗口增加过期键清理，避免长时间运行内存持续增长。
 - 新增 GitHub Actions CI、Dependabot、pre-commit 配置、`.dockerignore`、`.editorconfig`、`.gitattributes` 及贡献指南 / 行为准则 / 安全策略 / issue 与 PR 模板。
 - 版本号统一为 1.0.0，补充英文 README 与路线图。
+- 新增 `docs/screenshots/` 实际运行界面截图，并在中英文 README 中展示。
 
 ## 0.9.0 及更早
 

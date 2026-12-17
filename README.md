@@ -6,6 +6,20 @@
 
 > 本仓库中的演示数据、单位名、项目名、人员名与坐标**全部为虚构示例**，不代表任何真实机构、真实样地或真实调查成果。
 
+## 界面预览
+
+以下截图均由本项目实际运行界面截取，图中项目、人员、样地、单木、公式与遥感/无人机记录均为虚构演示数据（截图时在本地额外加载了一组展示用虚构数据，未改动仓库内 `seed.py`）。
+
+| 登录页 | 调查数据质量总览 |
+| --- | --- |
+| ![登录页](docs/screenshots/01-login.png) | ![调查数据质量总览](docs/screenshots/02-dashboard.png) |
+| 单木连续录入与实时质检 | 异常处理工作台 |
+| ![单木连续录入](docs/screenshots/03-entry.png) | ![异常处理工作台](docs/screenshots/05-issues.png) |
+| 样地二维分布图 | Excel / CSV 批量导入 |
+| ![样地二维分布图](docs/screenshots/06-plot-map.png) | ![Excel / CSV 批量导入](docs/screenshots/10-imports.png) |
+
+更多截图见 [`docs/screenshots/`](docs/screenshots/)：单木数据台账、材积公式中心、林业基础数据计算、无人机外业记录、质检规则、项目与样地。
+
 ## 主要功能
 
 - JWT 登录、httpOnly 刷新令牌、六类角色与项目级数据隔离。
