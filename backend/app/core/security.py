@@ -1,5 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from typing import Any
+from uuid import uuid4
 
 import bcrypt
 import jwt
@@ -28,6 +29,7 @@ def create_token(subject: str, role: str, token_type: str = "access") -> str:
         "sub": subject,
         "role": role,
         "type": token_type,
+        "jti": uuid4().hex,
         "iat": datetime.now(UTC),
         "exp": datetime.now(UTC) + lifetime,
     }

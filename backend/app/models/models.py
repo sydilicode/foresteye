@@ -412,3 +412,12 @@ class DroneFlight(Base, TimestampMixin):
     remarks: Mapped[str] = mapped_column(Text, default="", nullable=False)
     geo_file_id: Mapped[str | None] = mapped_column(ForeignKey("geo_files.id", ondelete="SET NULL"), index=True)
     created_by: Mapped[str | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), index=True)
+
+
+class RevokedToken(Base):
+    """已注销的刷新令牌（jti 黑名单），随数据库共享，多进程部署同样生效。"""
+
+    __tablename__ = "revoked_tokens"
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

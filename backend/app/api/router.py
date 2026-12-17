@@ -7,7 +7,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from openpyxl import Workbook
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user, require_roles
@@ -22,6 +22,7 @@ from app.import_engine.service import ImportService
 from app.models.models import (
     DataChangeLog,
     Project,
+    RevokedToken,
     SpeciesDictionary,
     User,
     ValidationIssue,
@@ -124,6 +125,9 @@ def refresh(request: Request, db: Session = Depends(get_db)):
         payload = decode_token(token, "refresh")
     except Exception as exc:
         raise AppError("登录状态已失效", "UNAUTHORIZED", 401) from exc
+    jti = payload.get("jti")
+    if not jti or db.get(RevokedToken, jti):
+        raise AppError("登录状态已失效", "UNAUTHORIZED", 401)
     user = db.scalar(select(User).where(User.id == payload.get("sub"), User.status == "active"))
     if not user:
         raise AppError("账号不存在或已停用", "UNAUTHORIZED", 401)
@@ -131,7 +135,26 @@ def refresh(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/auth/logout")
-def logout(response: Response, request: Request):
+def logout(response: Response, request: Request, db: Session = Depends(get_db)):
+    token = request.cookies.get("forestry_refresh_token")
+    if token:
+        try:
+            payload = decode_token(token, "refresh")
+        except Exception:
+            payload = None
+        if payload and payload.get("jti"):
+            now = datetime.now(UTC)
+            if not db.get(RevokedToken, payload["jti"]):
+                db.add(
+                    RevokedToken(
+                        jti=payload["jti"],
+                        expires_at=datetime.fromtimestamp(payload["exp"], tz=UTC),
+                        revoked_at=now,
+                    )
+                )
+            # 顺带清理已过期的吊销记录，避免表无限增长
+            db.execute(delete(RevokedToken).where(RevokedToken.expires_at < now))
+            db.commit()
     response.delete_cookie("forestry_refresh_token", path="/api/auth")
     return envelope({"logged_out": True}, request)
 

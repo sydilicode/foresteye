@@ -4,6 +4,9 @@
 
 - 安全依赖升级：后端升级 FastAPI、uvicorn、SQLAlchemy、alembic、pydantic-settings、PyJWT、bcrypt、python-multipart、pypdf、pytest 等至已修复版本；前端升级 Vite 至 7.3.8、Vitest / coverage 至 5.1.2（移除存在告警的 tinypool 传递依赖），并通过 pnpm overrides 将 cross-spawn、qs、semver、terser 固定至修复版本。
 - 前端 `dev` 脚本默认监听 `127.0.0.1`（不再默认暴露到局域网），与 Windows 启动脚本保持一致。
+- `docker-compose.yml` 的 `5173` / `8000` 端口改为仅绑定 `127.0.0.1`，避免在校园网、公司内网或公共 Wi-Fi 下被同网段设备访问；数据库口令、密钥、演示口令改为支持通过环境变量 / 根目录 `.env` 覆盖。
+- 新增 `revoked_tokens` 表（迁移 `c3d4e5f6a7b8`）：刷新令牌携带 `jti`，`/api/auth/logout` 在服务端吊销刷新令牌，`/api/auth/refresh` 会拒绝已吊销令牌，登出时顺带清理过期记录。
+- `.gitignore` 新增 `*.pem`、`*.key`、`*.crt`、`*.p12`、`*.pfx`、`*.csr`，避免误提交本地证书或私钥。
 
 ## 1.0.0 - 2026-12-16
 

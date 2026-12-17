@@ -1,10 +1,14 @@
+# 本地演示用 Docker Compose 配置。
+# 端口仅绑定到 127.0.0.1（仅本机可访问），不会暴露到局域网；
+# 如确需让其他设备访问，请显式修改 ports 并自行评估风险。
+# 数据库口令、密钥与演示口令均可通过同名环境变量或项目根目录 .env 覆盖，正式部署前务必全部替换。
 services:
   postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: forestry
       POSTGRES_USER: forestry
-      POSTGRES_PASSWORD: forestry
+      POSTGRES_PASSWORD: ${FORESTRY_DB_PASSWORD:-forestry}
     volumes:
       - forestry_postgres:/var/lib/postgresql/data
     healthcheck:
@@ -16,18 +20,19 @@ services:
   backend:
     build: ./backend
     environment:
-      FORESTRY_DATABASE_URL: postgresql+psycopg://forestry:forestry@postgres:5432/forestry
-      FORESTRY_SECRET_KEY: docker-development-secret-change-before-production-2026
+      FORESTRY_DATABASE_URL: postgresql+psycopg://forestry:${FORESTRY_DB_PASSWORD:-forestry}@postgres:5432/forestry
+      FORESTRY_SECRET_KEY: ${FORESTRY_SECRET_KEY:-docker-development-secret-change-before-production-2026}
       FORESTRY_CORS_ORIGINS: http://localhost:5173
       FORESTRY_UPLOAD_DIR: /app/data/uploads
       FORESTRY_SEED_DEMO: ${FORESTRY_SEED_DEMO:-true}
+      FORESTRY_DEMO_PASSWORD: ${FORESTRY_DEMO_PASSWORD:-Forestry@2026}
       FORESTRY_RECOGNITION_MAX_UPLOAD_MB: 20
       FORESTRY_OCR_SERVICE_URL: ${FORESTRY_OCR_SERVICE_URL:-}
       FORESTRY_OCR_SERVICE_API_KEY: ${FORESTRY_OCR_SERVICE_API_KEY:-}
     volumes:
       - forestry_uploads:/app/data/uploads
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,7 +43,7 @@ services:
       args:
         VITE_API_BASE_URL: http://localhost:8000/api
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       - backend
 

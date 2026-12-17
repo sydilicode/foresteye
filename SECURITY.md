@@ -29,10 +29,12 @@
 
 本项目默认配置面向本地演示，公开部署前请至少完成：
 
-- 替换 `FORESTRY_SECRET_KEY`（至少 32 位随机字符）与数据库口令；
+- 替换 `FORESTRY_SECRET_KEY`（至少 32 位随机字符）、数据库口令（Compose 中的 `FORESTRY_DB_PASSWORD`）与演示口令（`FORESTRY_DEMO_PASSWORD`）；
+- 保持 `docker-compose.yml` 的端口仅绑定 `127.0.0.1`；对外提供服务时通过反向代理与 HTTPS 暴露，不要把 `5173` / `8000` 直接绑定到 `0.0.0.0`；
 - 设置 `FORESTRY_ENVIRONMENT=production`（默认关闭 `/api/docs` 与 `/api/openapi.json`，除非显式设置 `FORESTRY_DOCS_ENABLED=true`）；
 - 关闭演示数据自动写入（容器不设置 `FORESTRY_SEED_DEMO=true` 即不写入）；如已存在演示账号，请修改口令或停用；
 - 使用 HTTPS，收紧 `FORESTRY_CORS_ORIGINS` 白名单；
+- 登出会通过 `revoked_tokens` 表在服务端吊销刷新令牌（访问令牌默认 30 分钟后过期）；生产部署建议同时缩短访问令牌有效期；
 - 当前限流为单进程内存实现，面向公网或多实例部署时请在网关/反向代理层增加限流；
 - 定期备份数据库与上传目录，并接入日志与监控。
 

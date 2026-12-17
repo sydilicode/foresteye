@@ -182,9 +182,11 @@ docker compose up --build
 
 > [!NOTE]
 > 两种启动方式的浏览器访问地址一致：Docker Compose 下 `5173` 端口是 Nginx 静态前端，本地开发下 `5173` 端口是 Vite 开发服务器；API 均由 <http://localhost:8000/api> 提供。
+>
+> Docker Compose 默认只把 `5173` 与 `8000` 绑定在 `127.0.0.1`（仅本机可访问），校园网、公司内网或公共 Wi-Fi 下的其他设备无法访问；如确需局域网访问，请显式修改 `docker-compose.yml` 的 `ports` 并自行评估风险。
 
 > [!WARNING]
-> Compose 中的数据库密码、`FORESTRY_SECRET_KEY` 与默认演示账号仅用于本地演示。正式部署前必须替换，并关闭演示数据自动写入（设置 `FORESTRY_SEED_DEMO=false` 或不设置）。
+> Compose 中的数据库密码、`FORESTRY_SECRET_KEY` 与默认演示账号仅用于本地演示。系统支持通过同名环境变量或项目根目录 `.env` 覆盖 `FORESTRY_SECRET_KEY`、`FORESTRY_DB_PASSWORD`、`FORESTRY_DEMO_PASSWORD`、`FORESTRY_SEED_DEMO`；正式部署前必须全部替换并关闭演示数据自动写入（设置 `FORESTRY_SEED_DEMO=false` 或不设置）。
 
 ### 方式二：本地开发
 
@@ -362,6 +364,8 @@ sample-data/               虚构的导入模板示例
 > - 生产环境必须替换 `FORESTRY_SECRET_KEY` 与数据库口令，开启 HTTPS、CORS 白名单、备份与日志监控。
 > - 演示账号与默认密码仅用于本地体验，公开部署前请修改。Docker 容器仅在 `FORESTRY_SEED_DEMO=true` 时写入演示数据；`docker-compose.yml` 默认开启，正式部署请移除或设为 `false`。演示初始口令可在 seed 时通过 `FORESTRY_DEMO_PASSWORD` 覆盖。
 > - 设置 `FORESTRY_ENVIRONMENT=production` 后，`/api/docs` 与 `/api/openapi.json` 默认关闭；确需开放可显式设置 `FORESTRY_DOCS_ENABLED=true`。
+> - Docker Compose 默认只把 `5173` 与 `8000` 绑定在 `127.0.0.1`，不会暴露到局域网；对外提供服务应通过反向代理与 HTTPS，不要直接把端口改为 `0.0.0.0` 暴露在公共网络。
+> - 登出接口会将刷新令牌的 `jti` 写入数据库 `revoked_tokens` 表并拒绝再次使用（多进程部署共享同一数据库时同样生效）；访问令牌默认有效期 30 分钟，登出后不会立即失效。
 > - 登录限流为单进程内存实现（已做过期键清理），多进程或多实例部署请在网关 / 反向代理层补充限流。
 > - 系统不内置任何未经确认的林业材积公式；正式计算前应由专业人员依据受控来源配置并批准。
 > - 超大文件导入当前为请求内同步处理，大批量场景建议接入队列与对象存储。
@@ -370,7 +374,7 @@ sample-data/               虚构的导入模板示例
 
 - 大批量导入与识别改为异步任务队列 + 对象存储，避免请求内同步处理。
 - OCR 识别任务队列化与更多调查表格式适配。
-- 限流与刷新令牌状态迁移到 Redis 等共享存储，支持多实例水平扩展。
+- 登录限流迁移到 Redis 等共享存储，支持多实例水平扩展；刷新令牌黑名单增加定期清理任务。
 - 更多坐标系统与样地成果导出模板。
 - 持续改进无障碍与移动端外业录入体验。
 

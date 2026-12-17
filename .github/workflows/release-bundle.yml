@@ -101,6 +101,7 @@ jobs:
           四、演示账号（初始口令均为 Forestry@2026，仅用于本地演示）
           - admin / tutor / student / surveyor / reviewer / expert
           - 正式部署前请修改口令、数据库密码与 FORESTRY_SECRET_KEY，并设置 FORESTRY_SEED_DEMO=false
+          - 本包默认只在本机 127.0.0.1 暴露 5173 / 8000 端口，局域网其他设备无法访问；对外部署请配合反向代理与 HTTPS
 
           五、停止
           - Windows：双击 stop-docker.cmd

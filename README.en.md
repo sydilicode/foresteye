@@ -179,9 +179,11 @@ Then open:
 
 > [!NOTE]
 > Browser URLs are identical in both modes: port `5173` is Nginx (static build) under Docker Compose and the Vite dev server under local development; the API is always served at <http://localhost:8000/api>.
+>
+> Docker Compose binds ports `5173` and `8000` to `127.0.0.1` only (local machine access), so other devices on the same LAN or public Wi-Fi cannot reach it. To expose it on a LAN, change the `ports` in `docker-compose.yml` explicitly and assess the risk yourself.
 
 > [!WARNING]
-> Database passwords, `FORESTRY_SECRET_KEY` and demo accounts in `docker-compose.yml` are for local demos only. Replace them and disable demo seeding (`FORESTRY_SEED_DEMO=false` or unset) before any real deployment.
+> Database passwords, `FORESTRY_SECRET_KEY` and demo accounts in `docker-compose.yml` are for local demos only. They can be overridden via environment variables or a root `.env` (`FORESTRY_SECRET_KEY`, `FORESTRY_DB_PASSWORD`, `FORESTRY_DEMO_PASSWORD`, `FORESTRY_SEED_DEMO`); replace all of them and disable demo seeding (`FORESTRY_SEED_DEMO=false` or unset) before any real deployment.
 
 ### Option 2: Local development
 
@@ -329,6 +331,8 @@ The map view uses public tile services from Esri and OpenStreetMap requested dir
 > - Replace `FORESTRY_SECRET_KEY` and database credentials, and enable HTTPS, a CORS allowlist, backups and monitoring.
 > - Change or remove demo accounts and the default password. Containers only seed demo data when `FORESTRY_SEED_DEMO=true` (`docker-compose.yml` enables it by default; set it to `false` or remove it for production). Override the demo password at seed time with `FORESTRY_DEMO_PASSWORD`.
 > - With `FORESTRY_ENVIRONMENT=production`, `/api/docs` and `/api/openapi.json` are disabled by default (`FORESTRY_DOCS_ENABLED=true` re-enables them).
+> - Docker Compose binds ports `5173` and `8000` to `127.0.0.1` only; for public access put it behind a reverse proxy with HTTPS instead of exposing the ports on `0.0.0.0`.
+> - Logout revokes the refresh token server-side by storing its `jti` in the `revoked_tokens` table (shared through the database across processes); access tokens remain valid for up to 30 minutes after logout.
 > - Login rate limiting is in-process (with stale-key pruning); add gateway-level limiting for multi-process or multi-instance deployments.
 > - No unverified volume formulas are bundled; configure and approve formulas from controlled sources with professional review before production calculations.
 > - Large imports are processed synchronously within the request; use a job queue and object storage for large batches.
@@ -337,7 +341,7 @@ The map view uses public tile services from Esri and OpenStreetMap requested dir
 
 - Move large imports and recognition to an async job queue with object storage.
 - Queue OCR tasks and support more survey form layouts.
-- Move rate limiting and refresh-token state to shared storage such as Redis for horizontal scaling.
+- Move rate limiting to shared storage such as Redis for horizontal scaling, and add a scheduled cleanup job for expired refresh-token revocations.
 - More coordinate systems and plot result export templates.
 - Continue improving accessibility and mobile field-entry experience.
 
