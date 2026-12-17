@@ -16,6 +16,7 @@
 - 版本号统一为 1.0.0，补充英文 README 与路线图。
 - 新增 `docs/screenshots/` 实际运行界面截图，并在中英文 README 中展示。
 - 优化中英文 README：补齐技术栈徽章、提醒块与目录；界面预览改为定宽 HTML 表格并按纵横比配对（其余收入折叠块）；本地开发 / 测试命令拆分为 macOS / Linux 与 Windows 折叠块；功能按业务闭环分组；演示账号表补充权限与体验引导；统一 `Shapefile`、`Issue` 等专有名词大小写。
+- 新增 `Release Bundle` 工作流：推送 `v*` 标签时自动构建前端并打包开箱即用部署包 `foresteye-<version>-bundle.zip`（含 `docker-compose.yml`、前后端源码、示例数据与 `start-docker.cmd` / `stop-docker.cmd` / `QUICKSTART.txt`）及纯静态前端包 `foresteye-<version>-frontend-dist.zip`，自动创建 / 更新 GitHub Release 并附带更新日志。
 
 ## 0.9.0 及更早
 

@@ -157,6 +157,15 @@
 
 推荐优先使用 Docker Compose，无需在本机安装 Python / Node.js；需要本地开发或调试时再使用方式二。
 
+### 开箱即用成品包（Release 附件）
+
+不熟悉源码构建的话，可以直接到 [Releases](https://github.com/sydilicode/foresteye/releases/latest) 下载成品压缩包：
+
+- `foresteye-<version>-bundle.zip`：**开箱即用部署包**（需要本机安装 Docker Desktop）。解压后进入 `foresteye-<version>` 目录，Windows 双击 `start-docker.cmd`，或执行 `docker compose up --build -d`，随后浏览器打开 <http://localhost:5173>，初始账号 `admin` / `Forestry@2026`。包内附 `QUICKSTART.txt` 中文使用说明。
+- `foresteye-<version>-frontend-dist.zip`：仅编译后的前端静态文件，适用于自建 Nginx 或已有后端。
+
+推送 `v*` 标签时，[`Release Bundle`](https://github.com/sydilicode/foresteye/actions/workflows/release-bundle.yml) 工作流会自动构建前端、打包上述附件并创建 / 更新对应的 GitHub Release。
+
 ### 方式一：Docker Compose
 
 ```bash

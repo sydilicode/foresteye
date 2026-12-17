@@ -154,6 +154,15 @@ All screenshot files are in [`docs/screenshots/`](docs/screenshots/).
 
 Docker Compose is recommended — no local Python/Node.js installation is needed. Use Option 2 only for local development or debugging.
 
+### Ready-to-run bundle (Release assets)
+
+If you would rather not build from source, download a bundle from [Releases](https://github.com/sydilicode/foresteye/releases/latest):
+
+- `foresteye-<version>-bundle.zip`: **ready-to-run deployment bundle** (requires Docker Desktop). Unzip it, enter the `foresteye-<version>` folder, run `docker compose up --build -d` (or double-click `start-docker.cmd` on Windows), then open <http://localhost:5173> and sign in with `admin` / `Forestry@2026`. A `QUICKSTART.txt` with usage notes is included.
+- `foresteye-<version>-frontend-dist.zip`: built frontend static files only, for a self-hosted Nginx or an existing backend.
+
+Pushing a `v*` tag makes the [`Release Bundle`](https://github.com/sydilicode/foresteye/actions/workflows/release-bundle.yml) workflow build the frontend, package the assets above and create/update the matching GitHub Release automatically.
+
 ### Option 1: Docker Compose (recommended)
 
 ```bash

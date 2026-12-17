@@ -1,0 +1,161 @@
+name: Release Bundle
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要构建成品包的已有标签（如 v1.0.0）"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-bundle-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  bundle:
+    name: Build bundle & publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Resolve version
+        id: meta
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble ready-to-run bundle
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zip rsync >/dev/null
+          rm -rf release
+          STAGE="release/foresteye-${VERSION}"
+          mkdir -p "$STAGE/backend" "$STAGE/frontend"
+
+          # 后端源码（不含本地数据、测试与缓存）
+          rsync -a \
+            --exclude '.env' --exclude '__pycache__' --exclude '*.pyc' \
+            --exclude 'tests' --exclude 'data' --exclude 'uploads' \
+            --exclude '.pytest_cache' --exclude '.ruff_cache' \
+            --exclude '*.db' --exclude '*.sqlite*' \
+            backend/ "$STAGE/backend/"
+
+          # 前端源码（不含依赖与构建产物；镜像内会重新构建）
+          rsync -a \
+            --exclude 'node_modules' --exclude 'dist' --exclude '.env' \
+            --exclude '.vite' --exclude 'coverage' \
+            frontend/ "$STAGE/frontend/"
+
+          cp docker-compose.yml .env.example README.md README.en.md CHANGELOG.md LICENSE SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.md "$STAGE/"
+          cp -r sample-data "$STAGE/"
+          mkdir -p "$STAGE/docs" && cp -r docs/screenshots "$STAGE/docs/"
+
+          cat > "$STAGE/QUICKSTART.txt" <<'TXT'
+          智林经纬 · ForestEye 开箱即用部署包
+          =====================================
+
+          一、环境要求
+          - 已安装 Docker Desktop（含 Docker Compose）
+
+          二、启动（任选一种）
+          - Windows：双击 start-docker.cmd
+          - 或在当前目录执行：docker compose up --build -d
+            首次启动需要构建镜像，通常需要几分钟；完成后浏览器打开 http://localhost:5173
+
+          三、访问地址
+          - 前端界面：http://localhost:5173
+          - API 文档：http://localhost:8000/api/docs
+          - 健康检查：http://localhost:8000/health
+
+          四、演示账号（初始口令均为 Forestry@2026，仅用于本地演示）
+          - admin / tutor / student / surveyor / reviewer / expert
+          - 正式部署前请修改口令、数据库密码与 FORESTRY_SECRET_KEY，并设置 FORESTRY_SEED_DEMO=false
+
+          五、停止
+          - Windows：双击 stop-docker.cmd
+          - 或执行：docker compose down（加 -v 会同时删除数据库与上传数据卷）
+
+          六、更多说明
+          - 详见 README.md、README.en.md、SECURITY.md、CHANGELOG.md
+          - 本包内所有演示项目、人员、样地与坐标均为虚构示例
+          TXT
+
+          printf '@echo off\r\nchcp 65001 >nul\r\ncd /d "%%~dp0"\r\ndocker compose up --build -d\r\nif errorlevel 1 (pause & exit /b 1)\r\nstart "" http://localhost:5173\r\n' > "$STAGE/start-docker.cmd"
+          printf '@echo off\r\nchcp 65001 >nul\r\ncd /d "%%~dp0"\r\ndocker compose down\r\npause\r\n' > "$STAGE/stop-docker.cmd"
+
+          (cd release && zip -rq "foresteye-${VERSION}-bundle.zip" "foresteye-${VERSION}")
+          (cd frontend/dist && zip -rq "../../release/foresteye-${VERSION}-frontend-dist.zip" .)
+          ls -lh release
+
+      - name: Prepare release notes
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, re
+
+          version = os.environ["VERSION"]
+          changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          match = re.search(
+              rf"^## {re.escape(version)}\b[^\n]*\n(.*?)(?=^## |\Z)",
+              changelog,
+              flags=re.M | re.S,
+          )
+          notes = match.group(1).strip() if match else "本次发布内容见仓库 CHANGELOG.md。"
+          body = f"""## 下载与使用
+
+          - **foresteye-{version}-bundle.zip**：开箱即用部署包（需 Docker Desktop + Docker Compose）。解压后在目录中执行 `docker compose up --build -d`（Windows 也可双击 `start-docker.cmd`），浏览器打开 <http://localhost:5173>，演示账号 `admin` / `Forestry@2026`。
+          - **foresteye-{version}-frontend-dist.zip**：仅编译后的前端静态文件，供自建 Nginx 或已有后端部署使用。
+          - 源码压缩包由 GitHub 自动提供（Source code）。
+
+          ## 更新日志
+
+          {notes}
+          """
+          pathlib.Path("release-body.md").write_text(body, encoding="utf-8")
+          PY
+
+      - name: Publish release and assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ForestEye ${{ steps.meta.outputs.version }}
+          body_path: release-body.md
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            release/foresteye-${{ steps.meta.outputs.version }}-bundle.zip
+            release/foresteye-${{ steps.meta.outputs.version }}-frontend-dist.zip
