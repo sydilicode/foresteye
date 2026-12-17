@@ -1,5 +1,7 @@
 # 智林经纬 · ForestEye（林业调查数据录入与质检平台）
 
+[![CI](https://github.com/sydilicode/foresteye/actions/workflows/ci.yml/badge.svg)](https://github.com/sydilicode/foresteye/actions/workflows/ci.yml)
+
 简体中文 | [English](README.en.md)
 
 面向林场、调查队、科研单位和森林资源管理人员的可运行 Web 应用。系统围绕“正常数据快速通过、明显错误立即拦截、可疑数据明确提示、关键修正必须由人确认”设计，支持单木连续录入、历史对比、实时质检、Excel/CSV 导入、PDF/图片调查表识别、异常集中处理、审核与审计追踪。

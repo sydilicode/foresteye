@@ -1,5 +1,7 @@
 # ForestEye · 智林经纬 (Forestry Survey Data Entry & Quality Control Platform)
 
+[![CI](https://github.com/sydilicode/foresteye/actions/workflows/ci.yml/badge.svg)](https://github.com/sydilicode/foresteye/actions/workflows/ci.yml)
+
 [简体中文](README.md) | English
 
 A runnable web application for forest farms, survey teams, research institutes and forest resource managers. It is built around one principle: **normal data passes quickly, obvious errors are blocked immediately, suspicious data is flagged clearly, and critical corrections must be confirmed by a human.** It supports continuous single-tree entry, historical comparison, real-time validation, Excel/CSV import, PDF/image survey form recognition, an issue workbench, review workflows and audit trails.
