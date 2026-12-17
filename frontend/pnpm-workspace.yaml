@@ -5,3 +5,10 @@ nodeLinker: hoisted
 allowBuilds:
   es5-ext: false
   esbuild: true
+
+# 安全修复：把旧传递依赖（来自 georaster → worker-loader / webpack 4 构建链）固定到已修复版本
+overrides:
+  "cross-spawn@7": 7.1.2
+  "qs@6": 6.17.2
+  "semver@5": 5.7.3
+  "terser@4": 4.8.2

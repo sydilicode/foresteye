@@ -1,5 +1,10 @@
 # Changelog
 
+## 未发布
+
+- 安全依赖升级：后端升级 FastAPI、uvicorn、SQLAlchemy、alembic、pydantic-settings、PyJWT、bcrypt、python-multipart、pypdf、pytest 等至已修复版本；前端升级 Vite 至 7.3.8、Vitest / coverage 至 5.1.2（移除存在告警的 tinypool 传递依赖），并通过 pnpm overrides 将 cross-spawn、qs、semver、terser 固定至修复版本。
+- 前端 `dev` 脚本默认监听 `127.0.0.1`（不再默认暴露到局域网），与 Windows 启动脚本保持一致。
+
 ## 1.0.0 - 2026-12-16
 
 首个公开开源版本（基于内部 0.9.0 精简与清理）。
