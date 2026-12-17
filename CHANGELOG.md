@@ -15,6 +15,7 @@
 - 新增 GitHub Actions CI、Dependabot、pre-commit 配置、`.dockerignore`、`.editorconfig`、`.gitattributes` 及贡献指南 / 行为准则 / 安全策略 / issue 与 PR 模板。
 - 版本号统一为 1.0.0，补充英文 README 与路线图。
 - 新增 `docs/screenshots/` 实际运行界面截图，并在中英文 README 中展示。
+- 优化中英文 README：补齐技术栈徽章、提醒块与目录；界面预览改为定宽 HTML 表格并按纵横比配对（其余收入折叠块）；本地开发 / 测试命令拆分为 macOS / Linux 与 Windows 折叠块；功能按业务闭环分组；演示账号表补充权限与体验引导；统一 `Shapefile`、`Issue` 等专有名词大小写。
 
 ## 0.9.0 及更早
 
