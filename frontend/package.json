@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "axios": "^1.11.0",
+    "axios": "^1.21.0",
     "element-plus": "^2.10.6",
     "georaster": "^1.6.0",
     "georaster-layer-for-leaflet": "^4.1.2",
